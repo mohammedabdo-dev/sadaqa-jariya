@@ -1,0 +1,42 @@
+name: Attach APK to release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        required: true
+        default: v2.9.32
+      apk_url:
+        description: URL of the APK to attach
+        required: true
+        default: https://files.catbox.moe/unsyoc.apk
+      sha256:
+        description: Expected SHA-256 of the APK
+        required: true
+        default: e49ef91e22e1c3b28a1888abf0a42707057146a1fdd332d22cee6d40e83bb448
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK
+        env:
+          URL: ${{ github.event.inputs.apk_url || 'https://files.catbox.moe/unsyoc.apk' }}
+        run: curl -fsSL -o sadaqa-jariya.apk "$URL"
+
+      - name: Verify SHA-256
+        env:
+          EXPECTED: ${{ github.event.inputs.sha256 || 'e49ef91e22e1c3b28a1888abf0a42707057146a1fdd332d22cee6d40e83bb448' }}
+        run: echo "$EXPECTED  sadaqa-jariya.apk" | sha256sum -c -
+
+      - name: Upload asset to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || 'v2.9.32' }}
+        run: gh release upload "$TAG" sadaqa-jariya.apk --clobber
