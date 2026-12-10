@@ -39,4 +39,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.inputs.tag || 'v2.9.32' }}
-        run: gh release upload "$TAG" sadaqa-jariya.apk --clobber
+          REPO: ${{ github.repository }}
+        run: gh release upload "$TAG" sadaqa-jariya.apk --repo "$REPO" --clobber
